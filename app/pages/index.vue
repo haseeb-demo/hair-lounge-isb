@@ -1,196 +1,157 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
-
-// --- OG Images Setup (MANDATORY) ---
-defineOgImage(
-  'BusinessInfo.takumi',
-  {},
-  {
-    key: 'og',
-    width: 1200,
-    height: 630,
-  }
-)
-
-defineOgImage(
-  'BusinessInfoSquare.takumi',
-  {},
-  {
-    key: 'whatsapp',
-    width: 800,
-    height: 800,
-  }
-)
-
-// --- Business Data State ---
-const business = ref<Record<string, any> | null>(null)
-const isLoading = ref(true)
-const loadError = ref(false)
-
-const fetchBusiness = async () => {
-  isLoading.value = true
-  loadError.value = false
-  try {
-    business.value = await $fetch('/api/info.json')
-  } catch (error) {
-    console.error('Unable to load business information', error)
-    loadError.value = true
-  } finally {
-    isLoading.value = false
-  }
+const business = {
+  name: "Hair lounge isb",
+  category: "Beauty salon & Barber shop",
+  address: "1st Floor Shop No.20, Liberty Square Plaza, F-11 Markaz, Islamabad, 44610, Pakistan",
+  phone: "+92 342 6571614",
+  rating: 4.9,
+  review_count: 122,
+  hours: {
+    Friday: "10 AM–12 AM",
+    Monday: "10 AM–12 AM",
+    Saturday: "10 AM–12 AM",
+    Sunday: "10 AM–12 AM",
+    Thursday: "10 AM–12 AM",
+    Tuesday: "10 AM–12 AM",
+    Wednesday: "10 AM–12 AM",
+  },
+  reviews: [
+    { name: "Uswa Fatima", rating: 5, text: "Had a really lovely experience at this amazing place. The staff was so kind, humble, and welcoming.", date: "2 weeks ago" },
+    { name: "Hassan Ali", rating: 5, text: "Absolutely amazing experience at Hair Lounge. Special thanks to Hamza and the team for their patience and professionalism.", date: "4 weeks ago" },
+    { name: "Omar Sardar", rating: 5, text: "I have been coming to Salman Hair Lounge for more than a decade. The experience has been nothing short of five stars every single time.", date: "4 months ago" },
+  ],
+  thumbnail: "https://lh3.googleusercontent.com/grass-cs/AABkmLe8lxn3oeNz5F0BnOv9lXgXyGvzMmWg_hL7JNAJ9Dtfx6IzjuE3T14ZCW6msSk4hDuFU35PcsWZ1HtREx33RUTIlGVAkA4qYq-o-3bHNcX65I2a0ZfW3nW3BfoZ8ecIawV3QB4oDlfQZm4=w408-h544-k-no"
 }
 
-onMounted(fetchBusiness)
-
-// --- Derived Data ---
-const businessName = computed(() => business.value?.title || 'Business')
-const description = computed(() => business.value?.description || 'Professional beauty salon and barber services in Islamabad.')
-const address = computed(() => business.value?.address || 'Islamabad, Pakistan')
-
-// SEO
-useHead({
-  title: businessName,
-})
-
 useSeoMeta({
-  title: `${businessName.value} - ${business.value?.category || 'Beauty Salon'}`,
-  description: description,
-  ogTitle: businessName,
-  ogDescription: description,
+  title: `${business.name} | ${business.category}`,
+  description: `Premium beauty salon and barber shop in Islamabad. Experience top-quality grooming, haircuts, and facials at Hair lounge isb. Rated ${business.rating} stars.`,
+  ogTitle: business.name,
+  ogDescription: `Visit ${business.name} for professional grooming and salon services.`,
 })
+
+defineOgImage('BusinessInfo.takumi', {}, {
+  width: 1200,
+  height: 630
+})
+
+defineOgImage('BusinessInfoSquare.takumi', {}, {
+  key: 'whatsapp',
+  width: 800,
+  height: 800,
+})
+
+const scrollToContact = () => {
+  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+}
 </script>
 
 <template>
-  <div class="min-h-screen bg-white text-gray-900">
-    <!-- Loading State -->
-    <div v-if="isLoading" class="flex min-h-screen items-center justify-center">
-      <div class="flex flex-col items-center gap-4">
-        <UIcon name="i-lucide-loader-circle" class="size-10 animate-spin text-gray-400" />
-        <p class="text-gray-500 font-medium">Loading your experience...</p>
-      </div>
-    </div>
-
-    <!-- Error State -->
-    <div v-else-if="loadError" class="flex min-h-screen items-center justify-center p-4">
-      <div class="max-w-md text-center">
-        <UIcon name="i-lucide-alert-triangle" class="size-12 text-red-500 mx-auto mb-4" />
-        <h2 class="text-xl font-bold mb-2">Something went wrong</h2>
-        <p class="text-gray-600 mb-6">We couldn't load the business information. Please try again.</p>
-        <UButton label="Retry" @click="fetchBusiness" color="black" />
-      </div>
-    </div>
-
-    <!-- Main Content -->
-    <div v-else-if="business">
-      <!-- Navbar -->
-      <header class="sticky top-0 z-50 border-b border-gray-100 bg-white/80 backdrop-blur-md">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div class="font-bold text-lg tracking-tight">{{ businessName }}</div>
-          <nav class="hidden md:flex gap-6 text-sm font-medium text-gray-600">
-            <a href="#about" class="hover:text-black">About</a>
-            <a href="#reviews" class="hover:text-black">Reviews</a>
-            <a href="#contact" class="hover:text-black">Contact</a>
-          </nav>
-          <UButton label="Call Now" :to="`tel:${business.value.phone}`" color="black" size="sm" />
-        </div>
+  <UApp>
+    <div class="min-h-screen bg-white text-gray-900">
+      <!-- Header -->
+      <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-sm border-b border-gray-200">
+        <nav class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+          <div class="text-2xl font-bold tracking-tight text-gray-900">{{ business.name }}</div>
+          <div class="hidden md:flex items-center gap-8 text-sm font-medium text-gray-600">
+            <a href="#about" class="hover:text-gray-900">About</a>
+            <a href="#reviews" class="hover:text-gray-900">Reviews</a>
+            <a href="#contact" class="hover:text-gray-900">Contact</a>
+          </div>
+          <UButton label="Book Now" @click="scrollToContact" color="black" variant="solid" />
+        </nav>
       </header>
 
       <!-- Hero -->
-      <section class="py-20 lg:py-32">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-12 items-center">
+      <main class="max-w-7xl mx-auto px-6 py-16 md:py-24">
+        <section class="grid md:grid-cols-2 gap-12 items-center">
           <div>
-            <div class="inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gray-600 mb-6">
-              <UIcon name="i-lucide-star" class="text-amber-400" />
-              {{ business.value.review_rating }} Rating ({{ business.value.review_count }} Reviews)
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-gray-100 rounded-full text-xs font-semibold text-gray-700 mb-6">
+              <UIcon name="i-heroicons-star-solid" class="text-yellow-500" />
+              {{ business.rating }} Rating ({{ business.review_count }} Reviews)
             </div>
-            <h1 class="text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 leading-tight">{{ businessName }}</h1>
-            <p class="text-lg text-gray-600 mb-8 max-w-lg">{{ business.value.category }} providing premium grooming services in the heart of Islamabad.</p>
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tighter text-gray-900 mb-6">
+              Expert Grooming in Islamabad
+            </h1>
+            <p class="text-lg text-gray-600 mb-10 leading-relaxed max-w-lg">
+              Experience unparalleled service and professional care. From precision haircuts to rejuvenating facials, our team is dedicated to your look and comfort.
+            </p>
             <div class="flex gap-4">
-              <UButton label="Get Directions" :to="business.value.link" color="black" size="lg" />
+              <UButton label="Call Now" :to="`tel:${business.phone}`" color="black" variant="solid" size="lg" />
+              <UButton label="Get Directions" to="https://maps.app.goo.gl/3w6Gg2a96rW2n1t57" color="white" variant="outline" size="lg" />
             </div>
           </div>
           <div class="relative">
-            <img 
-              v-if="business.value.thumbnail" 
-              :src="business.value.thumbnail" 
-              alt="Business hero" 
-              class="w-full h-auto rounded-3xl shadow-2xl object-cover aspect-[4/3]"
-            />
-            <div v-else class="w-full h-64 bg-gray-100 rounded-3xl flex items-center justify-center">
-              <UIcon name="i-lucide-image" class="size-16 text-gray-300" />
-            </div>
+            <img :src="business.thumbnail" alt="Hair Lounge Interior" class="rounded-2xl shadow-xl w-full h-[500px] object-cover" />
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- About -->
-      <section id="about" class="py-20 bg-gray-50">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div class="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h2 class="text-3xl font-bold mb-6">Welcome to {{ businessName }}</h2>
-              <p class="text-gray-600 leading-relaxed">Located in the vibrant Liberty Square Plaza, we provide professional hair and beauty services to help you look your best. Our team of experienced stylists is dedicated to providing excellence with every visit.</p>
-              <div class="mt-8 flex flex-wrap gap-4">
-                <div class="flex items-center gap-2">
-                  <UIcon name="i-lucide-map-pin" class="text-gray-400" />
-                  <span class="text-sm">{{ business.value.complete_address.borough }}</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <UIcon name="i-lucide-phone" class="text-gray-400" />
-                  <span class="text-sm">{{ business.value.phone }}</span>
-                </div>
-              </div>
+        <!-- About -->
+        <section id="about" class="py-24 border-t border-gray-200 mt-24">
+          <div class="grid md:grid-cols-2 gap-16 items-center">
+            <div class="bg-gray-50 p-8 rounded-2xl border border-gray-100">
+              <h2 class="text-3xl font-bold mb-6">Your Personal Style Destination</h2>
+              <p class="text-gray-600 mb-4">Located in the heart of Islamabad at F-11 Markaz, Hair Lounge is your go-to destination for elite grooming services. With over a decade of consistent service, we pride ourselves on perfection.</p>
+              <p class="text-gray-600">Our team of experienced stylists provides personalized treatments including haircuts, beard grooming, coloring, and facials in a professional, relaxing environment.</p>
             </div>
-            <div class="h-64 lg:h-96 bg-gray-200 rounded-3xl overflow-hidden">
-               <div class="w-full h-full bg-gray-200 flex items-center justify-center text-gray-400">
-                  Professional Grooming Services
-               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Reviews -->
-      <section id="reviews" class="py-20">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 class="text-3xl font-bold mb-12 text-center">Customer Testimonials</h2>
-          <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <div v-for="review in business.value.user_reviews.slice(0, 3)" :key="review.review_id" class="border border-gray-100 p-6 rounded-2xl bg-white shadow-sm">
-              <div class="flex items-center gap-1 mb-4">
-                <UIcon v-for="n in 5" :key="n" name="i-lucide-star" :class="n <= review.Rating ? 'text-amber-400' : 'text-gray-200'" class="size-4" />
+            <div class="grid grid-cols-2 gap-4">
+              <div class="bg-gray-900 text-white p-6 rounded-2xl">
+                <UIcon name="i-heroicons-scissors" class="text-3xl mb-4" />
+                <h3 class="font-bold mb-2">Expert Cuts</h3>
+                <p class="text-sm opacity-80">Precision hair styling for every look.</p>
               </div>
-              <p class="text-gray-600 text-sm italic mb-4 leading-relaxed">"{{ review.Description.substring(0, 150) }}..."</p>
-              <div class="flex items-center gap-3">
-                <img :src="review.ProfilePicture" alt="Reviewer" class="size-10 rounded-full bg-gray-100" />
-                <span class="font-semibold text-sm">{{ review.Name }}</span>
+              <div class="bg-gray-100 p-6 rounded-2xl">
+                <UIcon name="i-heroicons-face-smile" class="text-3xl mb-4 text-gray-900" />
+                <h3 class="font-bold mb-2">Skincare</h3>
+                <p class="text-sm text-gray-600">Rejuvenating facials for men and women.</p>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Contact / Footer -->
-      <footer id="contact" class="bg-gray-900 text-gray-400 py-16">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-12">
-          <div>
-            <h3 class="text-white font-bold text-lg mb-4">{{ businessName }}</h3>
-            <p class="text-sm leading-relaxed">{{ address }}</p>
-          </div>
-          <div>
-            <h3 class="text-white font-bold text-lg mb-4">Opening Hours</h3>
-            <div class="text-sm space-y-1">
-               <p v-for="(hours, day) in business.value.open_hours" :key="day">{{ day }}: {{ hours[0] }}</p>
+        <!-- Reviews -->
+        <section id="reviews" class="py-24 border-t border-gray-200">
+          <h2 class="text-3xl font-bold text-center mb-16">Customer Voices</h2>
+          <div class="grid md:grid-cols-3 gap-8">
+            <div v-for="review in business.reviews" :key="review.name" class="p-8 bg-gray-50 rounded-2xl border border-gray-100">
+              <div class="flex gap-1 mb-4">
+                <UIcon name="i-heroicons-star-solid" v-for="i in 5" :key="i" class="text-yellow-500" />
+              </div>
+              <p class="text-gray-700 italic mb-6">"{{ review.text }}"</p>
+              <div class="font-semibold text-gray-900">{{ review.name }}</div>
+              <div class="text-xs text-gray-500">{{ review.date }}</div>
             </div>
           </div>
+        </section>
+
+        <!-- Contact/Footer -->
+        <section id="contact" class="py-24 border-t border-gray-200 grid md:grid-cols-2 gap-12">
           <div>
-             <h3 class="text-white font-bold text-lg mb-4">Connect</h3>
-             <UButton label="Call Now" :to="`tel:${business.value.phone}`" color="white" variant="ghost" class="px-0" icon="i-lucide-phone" />
+            <h2 class="text-4xl font-bold mb-8">Visit Us</h2>
+            <div class="space-y-4 text-gray-600">
+              <p class="flex items-start gap-3">
+                <UIcon name="i-heroicons-map-pin" class="text-xl mt-1" /> {{ business.address }}
+              </p>
+              <p class="flex items-center gap-3">
+                <UIcon name="i-heroicons-phone" class="text-xl" /> <a :href="`tel:${business.phone}`" class="hover:text-black">{{ business.phone }}</a>
+              </p>
+            </div>
           </div>
-        </div>
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-12 pt-8 border-t border-gray-800 text-xs">
-          &copy; {{ new Date().getFullYear() }} {{ businessName }}. All rights reserved.
-        </div>
+          <div class="bg-gray-900 text-white p-8 rounded-2xl">
+            <h3 class="text-xl font-bold mb-6">Opening Hours</h3>
+            <div class="grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-gray-300">
+              <template v-for="(hours, day) in business.hours" :key="day">
+                <span>{{ day }}</span>
+                <span class="text-white">{{ hours }}</span>
+              </template>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="py-12 border-t border-gray-200 text-center text-sm text-gray-500">
+        &copy; {{ new Date().getFullYear() }} {{ business.name }}. All rights reserved.
       </footer>
     </div>
-  </div>
+  </UApp>
 </template>
