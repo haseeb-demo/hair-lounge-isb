@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+import{At as e,Ot as t,P as n,Qt as r,Ut as i,bn as a,d as o,jt as s,nn as c}from"#entry";import{t as l}from"./rohMemKc.js";var u={__name:`UIcon`,props:{name:{type:null,required:!0},mode:{type:String,required:!1},size:{type:[String,Number],required:!1},customize:{type:[Function,Boolean,null],required:!1}},setup(u){let d=u,f=n(t(()=>({mode:d.mode,size:d.size,customize:d.customize})));return(t,n)=>typeof u.name==`string`?(r(),e(a(l),i({key:0,name:u.name},a(f)),null,16,[`name`])):a(o)(u.name)?s(``,!0):(r(),e(c(u.name),{key:1}))}};export{u as t};
